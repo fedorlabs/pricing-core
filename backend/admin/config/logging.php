@@ -3,7 +3,6 @@
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
-use Monolog\Level;
 
 return [
 
@@ -31,10 +30,10 @@ return [
     |
     */
 
-//    'deprecations' => [
-//        'channel' => env('LOG_DEPRECATIONS_CHANNEL', 'null'),
-//        'trace' => false,
-//    ],
+    'deprecations' => [
+        'channel' => env('LOG_DEPRECATIONS_CHANNEL', 'null'),
+        'trace' => false,
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -54,15 +53,7 @@ return [
     'channels' => [
         'stack' => [
             'driver' => 'stack',
-            'channels' => [
-                'debug',
-                'info',
-                'warning',
-                'critical',
-                // TODO: подождать обновление пакета
-//                'critical_telegram',
-//                'emergency'
-            ],
+            'channels' => ['single'],
             'ignore_exceptions' => false,
         ],
 
@@ -76,7 +67,7 @@ return [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
-            'days' => 3,
+            'days' => 14,
         ],
 
         'slack' => [
@@ -123,69 +114,9 @@ return [
             'handler' => NullHandler::class,
         ],
 
-//        'emergency' => [
-//            'path' => storage_path('logs/laravel.log'),
-//        ],
-
-        #CUSTOM
-
-        'deprecations' => [
-            'driver' => 'single',
-            'path' => storage_path('logs/php-deprecation-warnings.log'),
+        'emergency' => [
+            'path' => storage_path('logs/laravel.log'),
         ],
-
-        'debug' => [
-            'driver'  => 'monolog',
-            'handler' => Monolog\Handler\FilterHandler::class,
-            'with' => [
-                'handler' => new Monolog\Handler\RotatingFileHandler(storage_path('logs/debug.log'), 3),
-                'minLevelOrList' => [Level::Debug],
-            ],
-        ],
-
-        'info' => [
-            'driver'  => 'monolog',
-            'handler' => Monolog\Handler\FilterHandler::class,
-            'with' => [
-                'handler' => new Monolog\Handler\RotatingFileHandler(storage_path('logs/info.log'), 3),
-                'minLevelOrList' => [Level::Info],
-            ],
-        ],
-
-        'warning' => [
-            'driver'  => 'monolog',
-            'handler' => Monolog\Handler\FilterHandler::class,
-            'with' => [
-                'handler' => new Monolog\Handler\RotatingFileHandler(storage_path('logs/warning.log'), 3),
-                'minLevelOrList' => [Level::Notice, Level::Warning],
-            ],
-        ],
-
-        'critical' => [
-            'driver'  => 'monolog',
-            'handler' => Monolog\Handler\FilterHandler::class,
-            'with' => [
-                'handler' => new Monolog\Handler\RotatingFileHandler(storage_path('logs/critical.log'), 3),
-                'minLevelOrList' => [Level::Error, Level::Critical],
-            ],
-        ],
-
-//        'critical_telegram' => [
-//            'driver'  => 'monolog',
-//            'handler' => Monolog\Handler\FilterHandler::class,
-//            'with' => [
-//                'handler' => new Monolog\Handler\TelegramBotHandler($apiKey = env('TELEGRAM_BOT_TOKEN'), $channel = env('TELEGRAM_CHANNEL_ID')),
-//                'minLevelOrList' => [Monolog\Logger::ERROR, Monolog\Logger::CRITICAL],
-//            ],
-//        ],
-
-//        'emergency' => [
-//            'driver'  => 'monolog',
-//            'handler' => Monolog\Handler\FilterHandler::class,
-//            'with' => [
-//                'handler' => new Monolog\Handler\TelegramBotHandler($apiKey = env('TELEGRAM_BOT_TOKEN'), $channel = env('TELEGRAM_CHANNEL_ID')),
-//                'minLevelOrList' => [Monolog\Logger::ALERT, Monolog\Logger::EMERGENCY],
-//            ],
-//        ],
     ],
+
 ];
