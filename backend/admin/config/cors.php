@@ -29,7 +29,6 @@ return [
 
     'max_age' => 0,
 
-    // jwt
-    'supports_credentials' => true,
+    'supports_credentials' => false,
 
 ];
