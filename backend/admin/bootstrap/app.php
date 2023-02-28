@@ -26,15 +26,6 @@ $app = new Illuminate\Foundation\Application(
 |
 */
 
-// ------ custom start
-
-$app->singleton(
-    'router',
-    fn($app) => $app->make(App\Routing\Router::class)
-);
-
-// ------ custom end
-
 $app->singleton(
     Illuminate\Contracts\Http\Kernel::class,
     App\Http\Kernel::class

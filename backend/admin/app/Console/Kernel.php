@@ -13,13 +13,9 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule): void
     {
         // $schedule->command('inspire')->hourly();
-        $schedule->command('telescope:prune')->daily();
-
-        // метрики
-//        $schedule->command('horizon:snapshot')->everyFiveMinutes();
 
         // очистка кэша для laravel 10
-        $schedule->command('cache:prune-stale-tags')->hourly();
+        // $schedule->command('cache:prune-stale-tags')->hourly();
     }
 
     /**
