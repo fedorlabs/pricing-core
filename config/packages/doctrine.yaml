@@ -1,0 +1,42 @@
+doctrine:
+    dbal:
+        url: '%env(resolve:DATABASE_URL)%'
+        types:
+            money_amount: App\Shared\Infrastructure\Doctrine\Type\MoneyAmountType
+
+    orm:
+        auto_generate_proxy_classes: true
+        enable_lazy_ghost_objects: true
+        naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
+        auto_mapping: true
+        mappings:
+            Pricing:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Pricing/Domain/Entity'
+                prefix: 'App\Pricing\Domain\Entity'
+                alias: Pricing
+            Rule:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Rule/Domain/Entity'
+                prefix: 'App\Rule\Domain\Entity'
+                alias: Rule
+            Product:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Product/Domain/Entity'
+                prefix: 'App\Product\Domain\Entity'
+                alias: Product
+            Customer:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Customer/Domain/Entity'
+                prefix: 'App\Customer\Domain\Entity'
+                alias: Customer
+            Audit:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Audit/Domain/Entity'
+                prefix: 'App\Audit\Domain\Entity'
+                alias: Audit

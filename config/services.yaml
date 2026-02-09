@@ -1,0 +1,64 @@
+parameters:
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    # Pricing module
+    App\Pricing\:
+        resource: '../src/Pricing/'
+        exclude:
+            - '../src/Pricing/Domain/Entity/'
+            - '../src/Pricing/Domain/Event/'
+
+    # Rule module
+    App\Rule\:
+        resource: '../src/Rule/'
+        exclude:
+            - '../src/Rule/Domain/Entity/'
+
+    # Product module
+    App\Product\:
+        resource: '../src/Product/'
+        exclude:
+            - '../src/Product/Domain/Entity/'
+
+    # Customer module
+    App\Customer\:
+        resource: '../src/Customer/'
+        exclude:
+            - '../src/Customer/Domain/Entity/'
+
+    # Audit module
+    App\Audit\:
+        resource: '../src/Audit/'
+        exclude:
+            - '../src/Audit/Domain/Entity/'
+
+    # Notification module
+    App\Notification\:
+        resource: '../src/Notification/'
+
+    # Shared module
+    App\Shared\:
+        resource: '../src/Shared/'
+
+    # Repository interfaces -> implementations
+    App\Pricing\Domain\Repository\PriceRepositoryInterface:
+        alias: App\Pricing\Infrastructure\Repository\DoctrinePriceRepository
+
+    App\Pricing\Domain\Repository\PriceVersionRepositoryInterface:
+        alias: App\Pricing\Infrastructure\Repository\DoctrinePriceVersionRepository
+
+    App\Rule\Domain\Repository\PricingRuleRepositoryInterface:
+        alias: App\Rule\Infrastructure\Repository\DoctrinePricingRuleRepository
+
+    App\Product\Domain\Repository\ProductRepositoryInterface:
+        alias: App\Product\Infrastructure\Repository\DoctrineProductRepository
+
+    App\Customer\Domain\Repository\CustomerRepositoryInterface:
+        alias: App\Customer\Infrastructure\Repository\DoctrineCustomerRepository
+
+    App\Audit\Domain\Repository\AuditEntryRepositoryInterface:
+        alias: App\Audit\Infrastructure\Repository\DoctrineAuditEntryRepository
