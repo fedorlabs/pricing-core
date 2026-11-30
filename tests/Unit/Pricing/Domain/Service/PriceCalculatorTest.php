@@ -23,7 +23,7 @@ final class PriceCalculatorTest extends TestCase
     }
 
     #[Test]
-    public function it_calculates_price_without_rules(): void
+    public function itCalculatesPriceWithoutRules(): void
     {
         $basePrice = new Money(10000, 'USD');
 
@@ -35,12 +35,12 @@ final class PriceCalculatorTest extends TestCase
             new \DateTimeImmutable(),
         );
 
-        self::assertSame(10000, $result['price']->getFinalAmount()->amount);
-        self::assertEmpty($result['appliedRules']);
+        self::assertSame(10000, $result->price->getFinalAmount()->amount);
+        self::assertEmpty($result->appliedRules);
     }
 
     #[Test]
-    public function it_applies_percentage_discount(): void
+    public function itAppliesPercentageDiscount(): void
     {
         $productId = Uuid::generate();
         $basePrice = new Money(10000, 'USD');
@@ -62,12 +62,12 @@ final class PriceCalculatorTest extends TestCase
             new \DateTimeImmutable(),
         );
 
-        self::assertSame(9000, $result['price']->getFinalAmount()->amount);
-        self::assertCount(1, $result['appliedRules']);
+        self::assertSame(9000, $result->price->getFinalAmount()->amount);
+        self::assertCount(1, $result->appliedRules);
     }
 
     #[Test]
-    public function it_applies_fixed_surcharge(): void
+    public function itAppliesFixedSurcharge(): void
     {
         $productId = Uuid::generate();
         $basePrice = new Money(10000, 'USD');
@@ -89,11 +89,11 @@ final class PriceCalculatorTest extends TestCase
             new \DateTimeImmutable(),
         );
 
-        self::assertSame(10500, $result['price']->getFinalAmount()->amount);
+        self::assertSame(10500, $result->price->getFinalAmount()->amount);
     }
 
     #[Test]
-    public function it_applies_override_and_stops(): void
+    public function itAppliesOverrideAndStops(): void
     {
         $productId = Uuid::generate();
         $basePrice = new Money(10000, 'USD');
@@ -124,12 +124,12 @@ final class PriceCalculatorTest extends TestCase
             new \DateTimeImmutable(),
         );
 
-        self::assertSame(7500, $result['price']->getFinalAmount()->amount);
-        self::assertCount(1, $result['appliedRules']);
+        self::assertSame(7500, $result->price->getFinalAmount()->amount);
+        self::assertCount(1, $result->appliedRules);
     }
 
     #[Test]
-    public function it_applies_multiple_rules_in_order(): void
+    public function itAppliesMultipleRulesInOrder(): void
     {
         $productId = Uuid::generate();
         $basePrice = new Money(10000, 'USD');
@@ -161,12 +161,12 @@ final class PriceCalculatorTest extends TestCase
         );
 
         // 10000 - 10% = 9000, then + 200 = 9200
-        self::assertSame(9200, $result['price']->getFinalAmount()->amount);
-        self::assertCount(2, $result['appliedRules']);
+        self::assertSame(9200, $result->price->getFinalAmount()->amount);
+        self::assertCount(2, $result->appliedRules);
     }
 
     #[Test]
-    public function it_skips_rules_not_applicable_to_product(): void
+    public function itSkipsRulesNotApplicableToProduct(): void
     {
         $productId = Uuid::generate();
         $otherProductId = Uuid::generate();
@@ -190,7 +190,7 @@ final class PriceCalculatorTest extends TestCase
             new \DateTimeImmutable(),
         );
 
-        self::assertSame(10000, $result['price']->getFinalAmount()->amount);
-        self::assertEmpty($result['appliedRules']);
+        self::assertSame(10000, $result->price->getFinalAmount()->amount);
+        self::assertEmpty($result->appliedRules);
     }
 }

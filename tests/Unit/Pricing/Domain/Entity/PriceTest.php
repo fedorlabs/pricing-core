@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 final class PriceTest extends TestCase
 {
     #[Test]
-    public function it_creates_price_in_draft_status(): void
+    public function itCreatesPriceInDraftStatus(): void
     {
         $price = Price::create(
             productId: Uuid::generate(),
@@ -32,7 +32,7 @@ final class PriceTest extends TestCase
     }
 
     #[Test]
-    public function it_publishes_draft_price(): void
+    public function itPublishesDraftPrice(): void
     {
         $price = Price::create(
             productId: Uuid::generate(),
@@ -48,7 +48,7 @@ final class PriceTest extends TestCase
     }
 
     #[Test]
-    public function it_expires_price(): void
+    public function itExpiresPrice(): void
     {
         $price = Price::create(
             productId: Uuid::generate(),
@@ -66,7 +66,7 @@ final class PriceTest extends TestCase
     }
 
     #[Test]
-    public function it_creates_new_version(): void
+    public function itCreatesNewVersion(): void
     {
         $price = Price::create(
             productId: Uuid::generate(),
@@ -88,7 +88,7 @@ final class PriceTest extends TestCase
     }
 
     #[Test]
-    public function it_assigns_customer_specific_price(): void
+    public function itAssignsCustomerSpecificPrice(): void
     {
         $customerId = Uuid::generate();
 

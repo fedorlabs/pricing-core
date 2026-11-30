@@ -28,6 +28,7 @@ final readonly class Money
     public function add(self $other): self
     {
         $this->assertSameCurrency($other);
+
         return new self($this->amount + $other->amount, $this->currency);
     }
 
@@ -38,6 +39,7 @@ final readonly class Money
         if ($result < 0) {
             throw new \InvalidArgumentException('Money subtraction would result in negative amount');
         }
+
         return new self($result, $this->currency);
     }
 
@@ -59,20 +61,19 @@ final readonly class Money
     public function isGreaterThan(self $other): bool
     {
         $this->assertSameCurrency($other);
+
         return $this->amount > $other->amount;
     }
 
     public function isZero(): bool
     {
-        return $this->amount === 0;
+        return 0 === $this->amount;
     }
 
     private function assertSameCurrency(self $other): void
     {
         if ($this->currency !== $other->currency) {
-            throw new \InvalidArgumentException(
-                sprintf('Cannot operate on different currencies: %s and %s', $this->currency, $other->currency)
-            );
+            throw new \InvalidArgumentException(sprintf('Cannot operate on different currencies: %s and %s', $this->currency, $other->currency));
         }
     }
 }

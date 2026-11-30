@@ -65,13 +65,48 @@ class PriceVersion
         $this->createdAt = new \DateTimeImmutable();
     }
 
-    public function getId(): Uuid { return Uuid::fromString($this->id); }
-    public function getPriceId(): Uuid { return Uuid::fromString($this->priceId); }
-    public function getVersion(): int { return $this->version; }
-    public function getAmount(): Money { return new Money($this->amount, $this->currency); }
-    public function getValidFrom(): \DateTimeImmutable { return $this->validFrom; }
-    public function getValidTo(): ?\DateTimeImmutable { return $this->validTo; }
-    public function getChangeReason(): ?string { return $this->changeReason; }
-    public function getCreatedBy(): ?string { return $this->createdBy; }
-    public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
+    public function getId(): Uuid
+    {
+        return Uuid::fromString($this->id);
+    }
+
+    public function getPriceId(): Uuid
+    {
+        return Uuid::fromString($this->priceId);
+    }
+
+    public function getVersion(): int
+    {
+        return $this->version;
+    }
+
+    public function getAmount(): Money
+    {
+        return new Money($this->amount, $this->currency);
+    }
+
+    public function getValidFrom(): \DateTimeImmutable
+    {
+        return $this->validFrom;
+    }
+
+    public function getValidTo(): ?\DateTimeImmutable
+    {
+        return $this->validTo;
+    }
+
+    public function getChangeReason(): ?string
+    {
+        return $this->changeReason;
+    }
+
+    public function getCreatedBy(): ?string
+    {
+        return $this->createdBy;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
 }

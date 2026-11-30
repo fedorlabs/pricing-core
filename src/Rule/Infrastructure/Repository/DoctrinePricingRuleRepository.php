@@ -13,7 +13,8 @@ final readonly class DoctrinePricingRuleRepository implements PricingRuleReposit
 {
     public function __construct(
         private EntityManagerInterface $em,
-    ) {}
+    ) {
+    }
 
     public function save(PricingRule $rule): void
     {
@@ -26,16 +27,16 @@ final readonly class DoctrinePricingRuleRepository implements PricingRuleReposit
         return $this->em->find(PricingRule::class, $id->value);
     }
 
-    public function findActiveByProductAndCustomer(Uuid $productId, ?Uuid $customerId): array
+    public function findActiveByProductAndCustomer(Uuid $productId, ?Uuid $customerId, \DateTimeImmutable $asOf): array
     {
         $qb = $this->em->createQueryBuilder()
             ->select('r')
             ->from(PricingRule::class, 'r')
             ->where('r.isActive = :active')
-            ->andWhere('r.validFrom <= :now')
-            ->andWhere('r.validTo IS NULL OR r.validTo >= :now')
+            ->andWhere('r.validFrom <= :asOf')
+            ->andWhere('r.validTo IS NULL OR r.validTo >= :asOf')
             ->setParameter('active', true)
-            ->setParameter('now', new \DateTimeImmutable())
+            ->setParameter('asOf', $asOf)
             ->orderBy('r.priority', 'ASC')
             ->addOrderBy('r.createdAt', 'ASC');
 
@@ -46,7 +47,7 @@ final readonly class DoctrinePricingRuleRepository implements PricingRuleReposit
             )
         )->setParameter('productId', $productId->value);
 
-        if ($customerId !== null) {
+        if (null !== $customerId) {
             $qb->andWhere(
                 $qb->expr()->orX(
                     $qb->expr()->isNull('r.customerId'),
@@ -69,6 +70,39 @@ final readonly class DoctrinePricingRuleRepository implements PricingRuleReposit
             ->setParameter('active', true)
             ->setParameter('priority', $rule->getPriority())
             ->setParameter('type', $rule->getType()->value);
+
+        $qb->andWhere('r.validFrom <= :validTo OR :validTo IS NULL')
+            ->andWhere('r.validTo IS NULL OR r.validTo >= :validFrom')
+            ->setParameter('validFrom', $rule->getValidFrom())
+            ->setParameter('validTo', $rule->getValidTo());
+
+        if (null !== $rule->getProductId()) {
+            $qb->andWhere('r.productId = :productId')
+                ->setParameter('productId', $rule->getProductId()->value);
+        } else {
+            $qb->andWhere('r.productId IS NULL');
+        }
+
+        if (null !== $rule->getCustomerId()) {
+            $qb->andWhere('r.customerId = :customerId')
+                ->setParameter('customerId', $rule->getCustomerId()->value);
+        } else {
+            $qb->andWhere('r.customerId IS NULL');
+        }
+
+        if (null !== $rule->getCustomerTier()) {
+            $qb->andWhere('r.customerTier = :customerTier')
+                ->setParameter('customerTier', $rule->getCustomerTier());
+        } else {
+            $qb->andWhere('r.customerTier IS NULL');
+        }
+
+        if (null !== $rule->getMinQuantity()) {
+            $qb->andWhere('r.minQuantity = :minQuantity')
+                ->setParameter('minQuantity', $rule->getMinQuantity());
+        } else {
+            $qb->andWhere('r.minQuantity IS NULL');
+        }
 
         return $qb->getQuery()->getResult();
     }

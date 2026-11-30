@@ -7,6 +7,7 @@ namespace App\Rule\Api\Controller;
 use App\Pricing\Application\DTO\CreatePricingRuleRequest;
 use App\Rule\Application\Service\RuleService;
 use App\Shared\Domain\Exception\ConflictException;
+use App\Shared\Domain\Exception\DomainException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,13 +20,14 @@ final readonly class RuleController
     public function __construct(
         private RuleService $ruleService,
         private ValidatorInterface $validator,
-    ) {}
+    ) {
+    }
 
     #[Route('/prices/rules', methods: ['POST'])]
     public function createRule(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
-        if ($data === null) {
+        if (null === $data) {
             return new JsonResponse(['error' => 'Invalid JSON'], Response::HTTP_BAD_REQUEST);
         }
 
@@ -49,6 +51,7 @@ final readonly class RuleController
             foreach ($errors as $error) {
                 $messages[$error->getPropertyPath()] = $error->getMessage();
             }
+
             return new JsonResponse(['errors' => $messages], Response::HTTP_BAD_REQUEST);
         }
 
@@ -70,6 +73,8 @@ final readonly class RuleController
             ], Response::HTTP_CREATED);
         } catch (ConflictException $e) {
             return new JsonResponse(['error' => $e->getMessage()], Response::HTTP_CONFLICT);
+        } catch (DomainException $e) {
+            return new JsonResponse(['error' => $e->getMessage()], Response::HTTP_BAD_REQUEST);
         }
     }
 }

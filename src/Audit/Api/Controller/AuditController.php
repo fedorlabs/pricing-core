@@ -14,7 +14,8 @@ final readonly class AuditController
 {
     public function __construct(
         private AuditEntryRepositoryInterface $auditRepository,
-    ) {}
+    ) {
+    }
 
     #[Route('/audit/{entityType}/{entityId}', methods: ['GET'])]
     public function getEntityAudit(string $entityType, string $entityId, Request $request): JsonResponse
@@ -23,7 +24,7 @@ final readonly class AuditController
         $entries = $this->auditRepository->findByEntity($entityType, $entityId, $limit);
 
         return new JsonResponse([
-            'items' => array_map(fn($entry) => [
+            'items' => array_map(fn ($entry) => [
                 'id' => $entry->getId()->value,
                 'entity_type' => $entry->getEntityType(),
                 'entity_id' => $entry->getEntityId(),

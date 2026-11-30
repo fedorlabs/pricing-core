@@ -12,7 +12,8 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
 {
     public function __construct(
         private EntityManagerInterface $em,
-    ) {}
+    ) {
+    }
 
     public function save(AuditEntry $entry): void
     {

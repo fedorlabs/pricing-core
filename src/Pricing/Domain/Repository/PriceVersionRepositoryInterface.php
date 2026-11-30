@@ -9,6 +9,7 @@ use App\Shared\Domain\ValueObject\Uuid;
 
 interface PriceVersionRepositoryInterface
 {
-    public function save(PriceVersion $version): void;
+    public function save(PriceVersion $version, bool $flush = true): void;
+
     public function findByPriceId(Uuid $priceId): array;
 }

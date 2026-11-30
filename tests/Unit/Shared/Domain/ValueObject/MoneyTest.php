@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 final class MoneyTest extends TestCase
 {
     #[Test]
-    public function it_creates_money_from_cents(): void
+    public function itCreatesMoneyFromCents(): void
     {
         $money = new Money(1000, 'USD');
 
@@ -20,7 +20,7 @@ final class MoneyTest extends TestCase
     }
 
     #[Test]
-    public function it_creates_money_from_float(): void
+    public function itCreatesMoneyFromFloat(): void
     {
         $money = Money::fromFloat(10.50, 'EUR');
 
@@ -29,7 +29,7 @@ final class MoneyTest extends TestCase
     }
 
     #[Test]
-    public function it_converts_to_float(): void
+    public function itConvertsToFloat(): void
     {
         $money = new Money(1050, 'USD');
 
@@ -37,14 +37,14 @@ final class MoneyTest extends TestCase
     }
 
     #[Test]
-    public function it_rejects_negative_amount(): void
+    public function itRejectsNegativeAmount(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         new Money(-100, 'USD');
     }
 
     #[Test]
-    public function it_adds_money(): void
+    public function itAddsMoney(): void
     {
         $a = new Money(1000, 'USD');
         $b = new Money(500, 'USD');
@@ -55,7 +55,7 @@ final class MoneyTest extends TestCase
     }
 
     #[Test]
-    public function it_subtracts_money(): void
+    public function itSubtractsMoney(): void
     {
         $a = new Money(1000, 'USD');
         $b = new Money(300, 'USD');
@@ -66,7 +66,7 @@ final class MoneyTest extends TestCase
     }
 
     #[Test]
-    public function it_rejects_subtraction_resulting_in_negative(): void
+    public function itRejectsSubtractionResultingInNegative(): void
     {
         $a = new Money(100, 'USD');
         $b = new Money(500, 'USD');
@@ -76,7 +76,7 @@ final class MoneyTest extends TestCase
     }
 
     #[Test]
-    public function it_rejects_operations_with_different_currencies(): void
+    public function itRejectsOperationsWithDifferentCurrencies(): void
     {
         $usd = new Money(1000, 'USD');
         $eur = new Money(1000, 'EUR');
@@ -86,7 +86,7 @@ final class MoneyTest extends TestCase
     }
 
     #[Test]
-    public function it_multiplies_by_factor(): void
+    public function itMultipliesByFactor(): void
     {
         $money = new Money(1000, 'USD');
 
@@ -96,7 +96,7 @@ final class MoneyTest extends TestCase
     }
 
     #[Test]
-    public function it_calculates_percentage(): void
+    public function itCalculatesPercentage(): void
     {
         $money = new Money(10000, 'USD');
 
@@ -106,7 +106,7 @@ final class MoneyTest extends TestCase
     }
 
     #[Test]
-    public function it_checks_equality(): void
+    public function itChecksEquality(): void
     {
         $a = new Money(1000, 'USD');
         $b = new Money(1000, 'USD');
@@ -117,7 +117,7 @@ final class MoneyTest extends TestCase
     }
 
     #[Test]
-    public function it_compares_greater_than(): void
+    public function itComparesGreaterThan(): void
     {
         $a = new Money(2000, 'USD');
         $b = new Money(1000, 'USD');
@@ -127,7 +127,7 @@ final class MoneyTest extends TestCase
     }
 
     #[Test]
-    public function it_checks_zero(): void
+    public function itChecksZero(): void
     {
         self::assertTrue((new Money(0, 'USD'))->isZero());
         self::assertFalse((new Money(1, 'USD'))->isZero());

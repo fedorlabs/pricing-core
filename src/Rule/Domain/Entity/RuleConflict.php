@@ -12,5 +12,6 @@ final readonly class RuleConflict
         public Uuid $ruleAId,
         public Uuid $ruleBId,
         public string $reason,
-    ) {}
+    ) {
+    }
 }

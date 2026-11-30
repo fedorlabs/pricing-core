@@ -12,6 +12,7 @@ final class ConflictDetector
 {
     /**
      * @param PricingRule[] $existingRules
+     *
      * @return RuleConflict[]
      */
     public function detect(PricingRule $newRule, array $existingRules): array
@@ -54,13 +55,15 @@ final class ConflictDetector
 
         $sameProduct = $this->sameScope($a->getProductId()?->value, $b->getProductId()?->value);
         $sameCustomer = $this->sameScope($a->getCustomerId()?->value, $b->getCustomerId()?->value);
+        $sameTier = $this->sameScope($a->getCustomerTier(), $b->getCustomerTier());
+        $sameMinQuantity = $this->sameQuantityScope($a->getMinQuantity(), $b->getMinQuantity());
 
-        return $sameProduct && $sameCustomer;
+        return $sameProduct && $sameCustomer && $sameTier && $sameMinQuantity;
     }
 
     private function sameScope(?string $a, ?string $b): bool
     {
-        if ($a === null && $b === null) {
+        if (null === $a && null === $b) {
             return true;
         }
 
@@ -76,5 +79,14 @@ final class ConflictDetector
             $a->getPriority(),
             $a->getType()->value,
         );
+    }
+
+    private function sameQuantityScope(?int $a, ?int $b): bool
+    {
+        if (null === $a && null === $b) {
+            return true;
+        }
+
+        return $a === $b;
     }
 }

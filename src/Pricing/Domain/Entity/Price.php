@@ -60,6 +60,7 @@ class Price
         PriceStatus $status,
         \DateTimeImmutable $validFrom,
         ?\DateTimeImmutable $validTo,
+        int $version = 1,
     ) {
         $this->id = $id->value;
         $this->productId = $productId->value;
@@ -70,7 +71,10 @@ class Price
         $this->status = $status->value;
         $this->validFrom = $validFrom;
         $this->validTo = $validTo;
-        $this->version = 1;
+        if ($version < 1) {
+            throw new \DomainException('Price version must be at least 1');
+        }
+        $this->version = $version;
         $this->createdAt = new \DateTimeImmutable();
         $this->updatedAt = new \DateTimeImmutable();
     }
@@ -82,6 +86,7 @@ class Price
         Money $finalAmount,
         \DateTimeImmutable $validFrom,
         ?\DateTimeImmutable $validTo = null,
+        int $version = 1,
     ): self {
         return new self(
             Uuid::generate(),
@@ -92,6 +97,7 @@ class Price
             PriceStatus::DRAFT,
             $validFrom,
             $validTo,
+            $version,
         );
     }
 
@@ -112,6 +118,16 @@ class Price
         $this->updatedAt = new \DateTimeImmutable();
     }
 
+    public function scheduleExpiry(\DateTimeImmutable $validTo): void
+    {
+        if ($validTo < $this->validFrom) {
+            throw new \DomainException('Expiry date cannot be before validFrom');
+        }
+
+        $this->validTo = $validTo;
+        $this->updatedAt = new \DateTimeImmutable();
+    }
+
     public function newVersion(Money $finalAmount, \DateTimeImmutable $validFrom, ?\DateTimeImmutable $validTo = null): self
     {
         $new = new self(
@@ -123,23 +139,71 @@ class Price
             PriceStatus::DRAFT,
             $validFrom,
             $validTo,
+            $this->version + 1,
         );
-        $new->version = $this->version + 1;
+
         return $new;
     }
 
-    public function getId(): Uuid { return Uuid::fromString($this->id); }
-    public function getProductId(): Uuid { return Uuid::fromString($this->productId); }
-    public function getCustomerId(): ?Uuid { return $this->customerId ? Uuid::fromString($this->customerId) : null; }
-    public function getBaseAmount(): Money { return new Money($this->baseAmount, $this->currency); }
-    public function getFinalAmount(): Money { return new Money($this->finalAmount, $this->currency); }
-    public function getCurrency(): string { return $this->currency; }
-    public function getStatus(): PriceStatus { return PriceStatus::from($this->status); }
-    public function getValidFrom(): \DateTimeImmutable { return $this->validFrom; }
-    public function getValidTo(): ?\DateTimeImmutable { return $this->validTo; }
-    public function getVersion(): int { return $this->version; }
-    public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
-    public function getUpdatedAt(): \DateTimeImmutable { return $this->updatedAt; }
+    public function getId(): Uuid
+    {
+        return Uuid::fromString($this->id);
+    }
+
+    public function getProductId(): Uuid
+    {
+        return Uuid::fromString($this->productId);
+    }
+
+    public function getCustomerId(): ?Uuid
+    {
+        return $this->customerId ? Uuid::fromString($this->customerId) : null;
+    }
+
+    public function getBaseAmount(): Money
+    {
+        return new Money($this->baseAmount, $this->currency);
+    }
+
+    public function getFinalAmount(): Money
+    {
+        return new Money($this->finalAmount, $this->currency);
+    }
+
+    public function getCurrency(): string
+    {
+        return $this->currency;
+    }
+
+    public function getStatus(): PriceStatus
+    {
+        return PriceStatus::from($this->status);
+    }
+
+    public function getValidFrom(): \DateTimeImmutable
+    {
+        return $this->validFrom;
+    }
+
+    public function getValidTo(): ?\DateTimeImmutable
+    {
+        return $this->validTo;
+    }
+
+    public function getVersion(): int
+    {
+        return $this->version;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function getUpdatedAt(): \DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
 
     public function isActive(): bool
     {
@@ -152,7 +216,7 @@ class Price
             return false;
         }
 
-        if ($this->validTo !== null && $now > $this->validTo) {
+        if (null !== $this->validTo && $now > $this->validTo) {
             return false;
         }
 

@@ -107,8 +107,12 @@ class PricingRule
             throw new \DomainException('Priority must be between 0 and 1000');
         }
 
-        if ($calculationType === CalculationType::PERCENTAGE && ($value < 0 || $value > 10000)) {
+        if (CalculationType::PERCENTAGE === $calculationType && ($value < 0 || $value > 10000)) {
             throw new \DomainException('Percentage value must be between 0 and 10000 (basis points)');
+        }
+
+        if (null !== $minQuantity && $minQuantity < 1) {
+            throw new \DomainException('Minimum quantity must be at least 1');
         }
 
         return new self($name, $type, $calculationType, $value, $priority, $validFrom, $validTo, $productId, $customerId, $customerTier, $minQuantity);
@@ -155,25 +159,38 @@ class PricingRule
         return new Money($this->value, $amount->currency);
     }
 
-    public function isApplicable(Uuid $productId, ?Uuid $customerId): bool
-    {
+    public function isApplicable(
+        Uuid $productId,
+        ?Uuid $customerId,
+        ?string $customerTier = null,
+        ?int $quantity = null,
+        ?\DateTimeImmutable $at = null,
+    ): bool {
         if (!$this->isActive) {
             return false;
         }
 
-        $now = new \DateTimeImmutable();
-        if ($now < $this->validFrom) {
+        $at ??= new \DateTimeImmutable();
+        if ($at < $this->validFrom) {
             return false;
         }
-        if ($this->validTo !== null && $now > $this->validTo) {
-            return false;
-        }
-
-        if ($this->productId !== null && $this->productId !== $productId->value) {
+        if (null !== $this->validTo && $at > $this->validTo) {
             return false;
         }
 
-        if ($this->customerId !== null && ($customerId === null || $this->customerId !== $customerId->value)) {
+        if (null !== $this->productId && $this->productId !== $productId->value) {
+            return false;
+        }
+
+        if (null !== $this->customerId && (null === $customerId || $this->customerId !== $customerId->value)) {
+            return false;
+        }
+
+        if (null !== $this->customerTier && $this->customerTier !== $customerTier) {
+            return false;
+        }
+
+        if (null !== $this->minQuantity && (null === $quantity || $quantity < $this->minQuantity)) {
             return false;
         }
 
@@ -197,18 +214,73 @@ class PricingRule
         $this->updatedAt = new \DateTimeImmutable();
     }
 
-    public function getId(): Uuid { return Uuid::fromString($this->id); }
-    public function getName(): string { return $this->name; }
-    public function getType(): RuleType { return RuleType::from($this->type); }
-    public function getCalculationType(): CalculationType { return CalculationType::from($this->calculationType); }
-    public function getValue(): int { return $this->value; }
-    public function getPriority(): int { return $this->priority; }
-    public function getProductId(): ?Uuid { return $this->productId ? Uuid::fromString($this->productId) : null; }
-    public function getCustomerId(): ?Uuid { return $this->customerId ? Uuid::fromString($this->customerId) : null; }
-    public function getCustomerTier(): ?string { return $this->customerTier; }
-    public function getMinQuantity(): ?int { return $this->minQuantity; }
-    public function getValidFrom(): \DateTimeImmutable { return $this->validFrom; }
-    public function getValidTo(): ?\DateTimeImmutable { return $this->validTo; }
-    public function isActive(): bool { return $this->isActive; }
-    public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
+    public function getId(): Uuid
+    {
+        return Uuid::fromString($this->id);
+    }
+
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    public function getType(): RuleType
+    {
+        return RuleType::from($this->type);
+    }
+
+    public function getCalculationType(): CalculationType
+    {
+        return CalculationType::from($this->calculationType);
+    }
+
+    public function getValue(): int
+    {
+        return $this->value;
+    }
+
+    public function getPriority(): int
+    {
+        return $this->priority;
+    }
+
+    public function getProductId(): ?Uuid
+    {
+        return $this->productId ? Uuid::fromString($this->productId) : null;
+    }
+
+    public function getCustomerId(): ?Uuid
+    {
+        return $this->customerId ? Uuid::fromString($this->customerId) : null;
+    }
+
+    public function getCustomerTier(): ?string
+    {
+        return $this->customerTier;
+    }
+
+    public function getMinQuantity(): ?int
+    {
+        return $this->minQuantity;
+    }
+
+    public function getValidFrom(): \DateTimeImmutable
+    {
+        return $this->validFrom;
+    }
+
+    public function getValidTo(): ?\DateTimeImmutable
+    {
+        return $this->validTo;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->isActive;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
 }

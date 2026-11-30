@@ -16,7 +16,8 @@ final readonly class PriceRecalculationHandler
     public function __construct(
         private PricingService $pricingService,
         private LoggerInterface $logger,
-    ) {}
+    ) {
+    }
 
     public function __invoke(PriceRecalculationRequested $message): void
     {
@@ -26,13 +27,22 @@ final readonly class PriceRecalculationHandler
             'reason' => $message->reason,
         ]);
 
-        $this->pricingService->recalculate(
-            Uuid::fromString($message->productId),
-            $message->customerId ? Uuid::fromString($message->customerId) : null,
-        );
+        try {
+            $this->pricingService->recalculate(
+                Uuid::fromString($message->productId),
+                $message->customerId ? Uuid::fromString($message->customerId) : null,
+            );
 
-        $this->logger->info('Price recalculation completed', [
-            'product_id' => $message->productId,
-        ]);
+            $this->logger->info('Price recalculation completed', [
+                'product_id' => $message->productId,
+            ]);
+        } catch (\Throwable $e) {
+            $this->logger->error('Price recalculation failed', [
+                'product_id' => $message->productId,
+                'customer_id' => $message->customerId,
+                'error' => $e->getMessage(),
+            ]);
+            throw $e;
+        }
     }
 }

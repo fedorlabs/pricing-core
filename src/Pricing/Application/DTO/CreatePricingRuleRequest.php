@@ -30,8 +30,10 @@ final readonly class CreatePricingRuleRequest
         public int $priority,
 
         #[Assert\NotBlank]
+        #[Assert\DateTime]
         public string $validFrom,
 
+        #[Assert\DateTime]
         public ?string $validTo = null,
 
         #[Assert\Uuid]
@@ -45,5 +47,6 @@ final readonly class CreatePricingRuleRequest
 
         #[Assert\Positive]
         public ?int $minQuantity = null,
-    ) {}
+    ) {
+    }
 }

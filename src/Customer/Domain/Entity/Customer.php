@@ -47,7 +47,7 @@ class Customer
 
     public static function create(string $externalId, string $name, CustomerTier $tier = CustomerTier::STANDARD): self
     {
-        if (trim($externalId) === '') {
+        if ('' === trim($externalId)) {
             throw new \DomainException('Customer external ID cannot be empty');
         }
 
@@ -60,10 +60,33 @@ class Customer
         $this->updatedAt = new \DateTimeImmutable();
     }
 
-    public function getId(): Uuid { return Uuid::fromString($this->id); }
-    public function getExternalId(): string { return $this->externalId; }
-    public function getName(): string { return $this->name; }
-    public function getTier(): CustomerTier { return CustomerTier::from($this->tier); }
-    public function isActive(): bool { return $this->isActive; }
-    public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
+    public function getId(): Uuid
+    {
+        return Uuid::fromString($this->id);
+    }
+
+    public function getExternalId(): string
+    {
+        return $this->externalId;
+    }
+
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    public function getTier(): CustomerTier
+    {
+        return CustomerTier::from($this->tier);
+    }
+
+    public function isActive(): bool
+    {
+        return $this->isActive;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
 }

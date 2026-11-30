@@ -10,6 +10,8 @@ use App\Shared\Domain\ValueObject\Uuid;
 interface CustomerRepositoryInterface
 {
     public function save(Customer $customer): void;
+
     public function findById(Uuid $id): ?Customer;
+
     public function findByExternalId(string $externalId): ?Customer;
 }

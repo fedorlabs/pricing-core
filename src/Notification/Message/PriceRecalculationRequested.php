@@ -11,5 +11,6 @@ final readonly class PriceRecalculationRequested
         public ?string $customerId,
         public string $reason,
         public \DateTimeImmutable $requestedAt,
-    ) {}
+    ) {
+    }
 }

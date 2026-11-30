@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 final class DateRangeTest extends TestCase
 {
     #[Test]
-    public function it_creates_open_ended_range(): void
+    public function itCreatesOpenEndedRange(): void
     {
         $range = new DateRange(new \DateTimeImmutable('2024-01-01'));
 
@@ -19,7 +19,7 @@ final class DateRangeTest extends TestCase
     }
 
     #[Test]
-    public function it_rejects_end_before_start(): void
+    public function itRejectsEndBeforeStart(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         new DateRange(
@@ -29,7 +29,7 @@ final class DateRangeTest extends TestCase
     }
 
     #[Test]
-    public function it_checks_contains(): void
+    public function itChecksContains(): void
     {
         $range = new DateRange(
             new \DateTimeImmutable('2024-01-01'),
@@ -42,7 +42,7 @@ final class DateRangeTest extends TestCase
     }
 
     #[Test]
-    public function it_detects_overlapping_ranges(): void
+    public function itDetectsOverlappingRanges(): void
     {
         $a = new DateRange(
             new \DateTimeImmutable('2024-01-01'),
@@ -62,7 +62,7 @@ final class DateRangeTest extends TestCase
     }
 
     #[Test]
-    public function open_ended_ranges_always_overlap_future(): void
+    public function openEndedRangesAlwaysOverlapFuture(): void
     {
         $a = new DateRange(new \DateTimeImmutable('2024-01-01'));
         $b = new DateRange(

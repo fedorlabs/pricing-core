@@ -52,10 +52,10 @@ class Product
 
     public static function create(string $sku, string $name, Money $basePrice): self
     {
-        if (trim($sku) === '') {
+        if ('' === trim($sku)) {
             throw new \DomainException('Product SKU cannot be empty');
         }
-        if (trim($name) === '') {
+        if ('' === trim($name)) {
             throw new \DomainException('Product name cannot be empty');
         }
 
@@ -75,11 +75,38 @@ class Product
         $this->updatedAt = new \DateTimeImmutable();
     }
 
-    public function getId(): Uuid { return Uuid::fromString($this->id); }
-    public function getSku(): string { return $this->sku; }
-    public function getName(): string { return $this->name; }
-    public function getBasePrice(): Money { return new Money($this->basePrice, $this->currency); }
-    public function isActive(): bool { return $this->isActive; }
-    public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
-    public function getUpdatedAt(): \DateTimeImmutable { return $this->updatedAt; }
+    public function getId(): Uuid
+    {
+        return Uuid::fromString($this->id);
+    }
+
+    public function getSku(): string
+    {
+        return $this->sku;
+    }
+
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    public function getBasePrice(): Money
+    {
+        return new Money($this->basePrice, $this->currency);
+    }
+
+    public function isActive(): bool
+    {
+        return $this->isActive;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function getUpdatedAt(): \DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
 }

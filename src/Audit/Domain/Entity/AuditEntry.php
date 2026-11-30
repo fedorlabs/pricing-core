@@ -74,13 +74,48 @@ class AuditEntry
         return new self($entityType, $entityId, $action, $changes, $performedBy, $reason, $metadata);
     }
 
-    public function getId(): Uuid { return Uuid::fromString($this->id); }
-    public function getEntityType(): string { return $this->entityType; }
-    public function getEntityId(): string { return $this->entityId; }
-    public function getAction(): AuditAction { return AuditAction::from($this->action); }
-    public function getChanges(): array { return $this->changes; }
-    public function getPerformedBy(): ?string { return $this->performedBy; }
-    public function getReason(): ?string { return $this->reason; }
-    public function getMetadata(): ?array { return $this->metadata; }
-    public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
+    public function getId(): Uuid
+    {
+        return Uuid::fromString($this->id);
+    }
+
+    public function getEntityType(): string
+    {
+        return $this->entityType;
+    }
+
+    public function getEntityId(): string
+    {
+        return $this->entityId;
+    }
+
+    public function getAction(): AuditAction
+    {
+        return AuditAction::from($this->action);
+    }
+
+    public function getChanges(): array
+    {
+        return $this->changes;
+    }
+
+    public function getPerformedBy(): ?string
+    {
+        return $this->performedBy;
+    }
+
+    public function getReason(): ?string
+    {
+        return $this->reason;
+    }
+
+    public function getMetadata(): ?array
+    {
+        return $this->metadata;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
 }

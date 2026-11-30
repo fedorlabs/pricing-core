@@ -15,7 +15,8 @@ final readonly class AuditSubscriber
 {
     public function __construct(
         private AuditEntryRepositoryInterface $auditRepository,
-    ) {}
+    ) {
+    }
 
     #[AsMessageHandler]
     public function onPriceCalculated(PriceCalculated $event): void

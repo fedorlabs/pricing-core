@@ -18,7 +18,8 @@ final readonly class PriceResponse
         public ?string $validTo,
         public int $version,
         public array $appliedRules = [],
-    ) {}
+    ) {
+    }
 
     public static function fromArray(array $data): self
     {

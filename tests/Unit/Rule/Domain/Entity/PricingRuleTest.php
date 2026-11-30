@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 final class PricingRuleTest extends TestCase
 {
     #[Test]
-    public function it_applies_percentage_discount(): void
+    public function itAppliesPercentageDiscount(): void
     {
         $rule = PricingRule::create(
             name: '10% off',
@@ -32,7 +32,7 @@ final class PricingRuleTest extends TestCase
     }
 
     #[Test]
-    public function it_applies_fixed_discount(): void
+    public function itAppliesFixedDiscount(): void
     {
         $rule = PricingRule::create(
             name: '$5 off',
@@ -49,7 +49,7 @@ final class PricingRuleTest extends TestCase
     }
 
     #[Test]
-    public function it_applies_percentage_surcharge(): void
+    public function itAppliesPercentageSurcharge(): void
     {
         $rule = PricingRule::create(
             name: '15% markup',
@@ -66,7 +66,7 @@ final class PricingRuleTest extends TestCase
     }
 
     #[Test]
-    public function it_applies_override(): void
+    public function itAppliesOverride(): void
     {
         $rule = PricingRule::create(
             name: 'Set to $75',
@@ -84,7 +84,7 @@ final class PricingRuleTest extends TestCase
     }
 
     #[Test]
-    public function it_checks_applicability_by_product(): void
+    public function itChecksApplicabilityByProduct(): void
     {
         $targetProduct = Uuid::generate();
 
@@ -103,7 +103,7 @@ final class PricingRuleTest extends TestCase
     }
 
     #[Test]
-    public function it_checks_applicability_by_date_range(): void
+    public function itChecksApplicabilityByDateRange(): void
     {
         $rule = PricingRule::create(
             name: 'Future rule',
@@ -118,7 +118,43 @@ final class PricingRuleTest extends TestCase
     }
 
     #[Test]
-    public function it_rejects_invalid_priority(): void
+    public function itChecksApplicabilityByCustomerTier(): void
+    {
+        $rule = PricingRule::create(
+            name: 'Tiered rule',
+            type: RuleType::DISCOUNT,
+            calculationType: CalculationType::PERCENTAGE,
+            value: 1000,
+            priority: 1,
+            validFrom: new \DateTimeImmutable('-1 day'),
+            customerTier: 'gold',
+        );
+
+        self::assertTrue($rule->isApplicable(Uuid::generate(), null, 'gold'));
+        self::assertFalse($rule->isApplicable(Uuid::generate(), null, 'silver'));
+        self::assertFalse($rule->isApplicable(Uuid::generate(), null));
+    }
+
+    #[Test]
+    public function itChecksApplicabilityByMinQuantity(): void
+    {
+        $rule = PricingRule::create(
+            name: 'Bulk rule',
+            type: RuleType::DISCOUNT,
+            calculationType: CalculationType::PERCENTAGE,
+            value: 1000,
+            priority: 1,
+            validFrom: new \DateTimeImmutable('-1 day'),
+            minQuantity: 5,
+        );
+
+        self::assertFalse($rule->isApplicable(Uuid::generate(), null, null, 3));
+        self::assertTrue($rule->isApplicable(Uuid::generate(), null, null, 5));
+        self::assertFalse($rule->isApplicable(Uuid::generate(), null, null, null));
+    }
+
+    #[Test]
+    public function itRejectsInvalidPriority(): void
     {
         $this->expectException(\DomainException::class);
 
@@ -133,7 +169,7 @@ final class PricingRuleTest extends TestCase
     }
 
     #[Test]
-    public function it_deactivates_and_activates(): void
+    public function itDeactivatesAndActivates(): void
     {
         $rule = PricingRule::create(
             name: 'Toggle rule',
@@ -155,7 +191,7 @@ final class PricingRuleTest extends TestCase
     }
 
     #[Test]
-    public function discount_does_not_go_below_zero(): void
+    public function discountDoesNotGoBelowZero(): void
     {
         $rule = PricingRule::create(
             name: 'Huge discount',

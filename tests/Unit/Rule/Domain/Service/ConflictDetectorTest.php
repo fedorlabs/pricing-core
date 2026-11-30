@@ -21,7 +21,7 @@ final class ConflictDetectorTest extends TestCase
     }
 
     #[Test]
-    public function it_detects_conflict_for_same_priority_and_type(): void
+    public function itDetectsConflictForSamePriorityAndType(): void
     {
         $ruleA = PricingRule::create(
             name: 'Rule A',
@@ -50,7 +50,7 @@ final class ConflictDetectorTest extends TestCase
     }
 
     #[Test]
-    public function it_ignores_different_priorities(): void
+    public function itIgnoresDifferentPriorities(): void
     {
         $ruleA = PricingRule::create(
             name: 'Rule A',
@@ -76,7 +76,7 @@ final class ConflictDetectorTest extends TestCase
     }
 
     #[Test]
-    public function it_ignores_non_overlapping_date_ranges(): void
+    public function itIgnoresNonOverlappingDateRanges(): void
     {
         $ruleA = PricingRule::create(
             name: 'Rule A',
@@ -104,7 +104,7 @@ final class ConflictDetectorTest extends TestCase
     }
 
     #[Test]
-    public function it_ignores_different_rule_types(): void
+    public function itIgnoresDifferentRuleTypes(): void
     {
         $ruleA = PricingRule::create(
             name: 'Rule A',
@@ -122,6 +122,34 @@ final class ConflictDetectorTest extends TestCase
             value: 500,
             priority: 1,
             validFrom: new \DateTimeImmutable('2024-01-01'),
+        );
+
+        $conflicts = $this->detector->detect($ruleA, [$ruleB]);
+
+        self::assertEmpty($conflicts);
+    }
+
+    #[Test]
+    public function itIgnoresDifferentCustomerTiers(): void
+    {
+        $ruleA = PricingRule::create(
+            name: 'Rule A',
+            type: RuleType::DISCOUNT,
+            calculationType: CalculationType::PERCENTAGE,
+            value: 1000,
+            priority: 1,
+            validFrom: new \DateTimeImmutable('2024-01-01'),
+            customerTier: 'gold',
+        );
+
+        $ruleB = PricingRule::create(
+            name: 'Rule B',
+            type: RuleType::DISCOUNT,
+            calculationType: CalculationType::PERCENTAGE,
+            value: 500,
+            priority: 1,
+            validFrom: new \DateTimeImmutable('2024-01-01'),
+            customerTier: 'silver',
         );
 
         $conflicts = $this->detector->detect($ruleA, [$ruleB]);

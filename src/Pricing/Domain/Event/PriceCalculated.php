@@ -15,5 +15,6 @@ final readonly class PriceCalculated
         public string $currency,
         public array $appliedRules,
         public \DateTimeImmutable $calculatedAt,
-    ) {}
+    ) {
+    }
 }

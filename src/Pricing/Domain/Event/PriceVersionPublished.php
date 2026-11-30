@@ -16,5 +16,6 @@ final readonly class PriceVersionPublished
         public \DateTimeImmutable $validFrom,
         public ?\DateTimeImmutable $validTo,
         public \DateTimeImmutable $publishedAt,
-    ) {}
+    ) {
+    }
 }

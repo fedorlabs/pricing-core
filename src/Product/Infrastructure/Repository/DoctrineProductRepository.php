@@ -13,7 +13,8 @@ final readonly class DoctrineProductRepository implements ProductRepositoryInter
 {
     public function __construct(
         private EntityManagerInterface $em,
-    ) {}
+    ) {
+    }
 
     public function save(Product $product): void
     {

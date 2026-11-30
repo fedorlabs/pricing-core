@@ -10,6 +10,8 @@ use App\Shared\Domain\ValueObject\Uuid;
 interface ProductRepositoryInterface
 {
     public function save(Product $product): void;
+
     public function findById(Uuid $id): ?Product;
+
     public function findBySku(string $sku): ?Product;
 }

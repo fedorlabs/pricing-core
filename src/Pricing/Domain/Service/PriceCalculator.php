@@ -13,7 +13,6 @@ final class PriceCalculator
 {
     /**
      * @param PricingRule[] $rules sorted by priority
-     * @return array{price: Price, appliedRules: array<array{ruleId: string, ruleName: string, adjustment: int}>}
      */
     public function calculate(
         Uuid $productId,
@@ -22,12 +21,15 @@ final class PriceCalculator
         array $rules,
         \DateTimeImmutable $validFrom,
         ?\DateTimeImmutable $validTo = null,
-    ): array {
+        ?string $customerTier = null,
+        ?int $quantity = null,
+        int $previousVersion = 0,
+    ): PriceCalculationResult {
         $currentAmount = $basePrice;
         $appliedRules = [];
 
         foreach ($rules as $rule) {
-            if (!$rule->isApplicable($productId, $customerId)) {
+            if (!$rule->isApplicable($productId, $customerId, $customerTier, $quantity, $validFrom)) {
                 continue;
             }
 
@@ -52,8 +54,9 @@ final class PriceCalculator
             $currentAmount,
             $validFrom,
             $validTo,
+            max(1, $previousVersion + 1),
         );
 
-        return ['price' => $price, 'appliedRules' => $appliedRules];
+        return new PriceCalculationResult($price, $appliedRules);
     }
 }

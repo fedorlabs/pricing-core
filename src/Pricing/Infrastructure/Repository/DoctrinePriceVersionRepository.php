@@ -13,12 +13,15 @@ final readonly class DoctrinePriceVersionRepository implements PriceVersionRepos
 {
     public function __construct(
         private EntityManagerInterface $em,
-    ) {}
+    ) {
+    }
 
-    public function save(PriceVersion $version): void
+    public function save(PriceVersion $version, bool $flush = true): void
     {
         $this->em->persist($version);
-        $this->em->flush();
+        if ($flush) {
+            $this->em->flush();
+        }
     }
 
     public function findByPriceId(Uuid $priceId): array

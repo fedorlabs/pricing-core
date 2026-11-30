@@ -6,6 +6,7 @@ namespace App\Pricing\Api\Controller;
 
 use App\Pricing\Application\DTO\CalculatePriceRequest;
 use App\Pricing\Application\Service\PricingService;
+use App\Shared\Domain\Exception\DomainException;
 use App\Shared\Domain\Exception\EntityNotFoundException;
 use App\Shared\Domain\ValueObject\Uuid;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -20,13 +21,14 @@ final readonly class PriceController
     public function __construct(
         private PricingService $pricingService,
         private ValidatorInterface $validator,
-    ) {}
+    ) {
+    }
 
     #[Route('/prices/calculate', methods: ['POST'])]
     public function calculate(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
-        if ($data === null) {
+        if (null === $data) {
             return new JsonResponse(['error' => 'Invalid JSON'], Response::HTTP_BAD_REQUEST);
         }
 
@@ -35,6 +37,8 @@ final readonly class PriceController
             customerId: $data['customer_id'] ?? null,
             validFrom: $data['valid_from'] ?? null,
             validTo: $data['valid_to'] ?? null,
+            customerTier: $data['customer_tier'] ?? null,
+            quantity: isset($data['quantity']) ? (int) $data['quantity'] : null,
         );
 
         $errors = $this->validator->validate($dto);
@@ -43,11 +47,13 @@ final readonly class PriceController
             foreach ($errors as $error) {
                 $messages[$error->getPropertyPath()] = $error->getMessage();
             }
+
             return new JsonResponse(['errors' => $messages], Response::HTTP_BAD_REQUEST);
         }
 
         try {
             $response = $this->pricingService->calculate($dto);
+
             return new JsonResponse([
                 'id' => $response->id,
                 'product_id' => $response->productId,
@@ -63,11 +69,14 @@ final readonly class PriceController
             ], Response::HTTP_CREATED);
         } catch (EntityNotFoundException $e) {
             return new JsonResponse(['error' => $e->getMessage()], Response::HTTP_NOT_FOUND);
+        } catch (DomainException $e) {
+            return new JsonResponse(['error' => $e->getMessage()], Response::HTTP_BAD_REQUEST);
         }
     }
 
-    #[Route('/prices/{productId}/{customerId}', methods: ['GET'], defaults: ['customerId' => null])]
-    public function getPrice(string $productId, ?string $customerId): JsonResponse
+    #[Route('/prices/{productId}/{customerId}', methods: ['GET'])]
+    #[Route('/prices/{productId}', methods: ['GET'])]
+    public function getPrice(string $productId, ?string $customerId = null): JsonResponse
     {
         try {
             $productUuid = Uuid::fromString($productId);
@@ -77,7 +86,7 @@ final readonly class PriceController
         }
 
         $price = $this->pricingService->getPrice($productUuid, $customerUuid);
-        if ($price === null) {
+        if (null === $price) {
             return new JsonResponse(['error' => 'Price not found'], Response::HTTP_NOT_FOUND);
         }
 
@@ -102,8 +111,12 @@ final readonly class PriceController
         $customerId = $request->query->get('customer_id');
         $limit = (int) $request->query->get('limit', '50');
 
-        if ($productId === null) {
+        if (null === $productId) {
             return new JsonResponse(['error' => 'product_id is required'], Response::HTTP_BAD_REQUEST);
+        }
+
+        if ($limit < 1 || $limit > 500) {
+            return new JsonResponse(['error' => 'limit must be between 1 and 500'], Response::HTTP_BAD_REQUEST);
         }
 
         try {
@@ -116,7 +129,7 @@ final readonly class PriceController
         $history = $this->pricingService->getHistory($productUuid, $customerUuid, $limit);
 
         return new JsonResponse([
-            'items' => array_map(fn($p) => [
+            'items' => array_map(fn ($p) => [
                 'id' => $p->id,
                 'product_id' => $p->productId,
                 'customer_id' => $p->customerId,

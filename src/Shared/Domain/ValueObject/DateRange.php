@@ -10,7 +10,7 @@ final readonly class DateRange
         public \DateTimeImmutable $from,
         public ?\DateTimeImmutable $to = null,
     ) {
-        if ($to !== null && $to < $from) {
+        if (null !== $to && $to < $from) {
             throw new \InvalidArgumentException('End date must be after start date');
         }
     }
@@ -21,7 +21,7 @@ final readonly class DateRange
             return false;
         }
 
-        if ($this->to !== null && $date > $this->to) {
+        if (null !== $this->to && $date > $this->to) {
             return false;
         }
 
@@ -30,11 +30,11 @@ final readonly class DateRange
 
     public function overlaps(self $other): bool
     {
-        if ($this->to !== null && $this->to < $other->from) {
+        if (null !== $this->to && $this->to < $other->from) {
             return false;
         }
 
-        if ($other->to !== null && $other->to < $this->from) {
+        if (null !== $other->to && $other->to < $this->from) {
             return false;
         }
 

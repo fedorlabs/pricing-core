@@ -13,7 +13,8 @@ final readonly class DoctrineCustomerRepository implements CustomerRepositoryInt
 {
     public function __construct(
         private EntityManagerInterface $em,
-    ) {}
+    ) {
+    }
 
     public function save(Customer $customer): void
     {

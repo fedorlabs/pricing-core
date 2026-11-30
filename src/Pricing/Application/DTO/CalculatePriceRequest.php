@@ -16,9 +16,17 @@ final readonly class CalculatePriceRequest
         #[Assert\Uuid]
         public ?string $customerId = null,
 
-        #[Assert\NotBlank]
+        #[Assert\DateTime]
         public ?string $validFrom = null,
 
+        #[Assert\DateTime]
         public ?string $validTo = null,
-    ) {}
+
+        #[Assert\Length(max: 50)]
+        public ?string $customerTier = null,
+
+        #[Assert\Positive]
+        public ?int $quantity = null,
+    ) {
+    }
 }
