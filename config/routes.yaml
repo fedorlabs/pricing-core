@@ -1,0 +1,17 @@
+pricing_controllers:
+    resource:
+        path: ../src/Pricing/Api/Controller/
+        namespace: App\Pricing\Api\Controller
+    type: attribute
+
+rule_controllers:
+    resource:
+        path: ../src/Rule/Api/Controller/
+        namespace: App\Rule\Api\Controller
+    type: attribute
+
+audit_controllers:
+    resource:
+        path: ../src/Audit/Api/Controller/
+        namespace: App\Audit\Api\Controller
+    type: attribute

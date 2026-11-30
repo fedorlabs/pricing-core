@@ -1,0 +1,11 @@
+parameters:
+    level: 6
+    paths:
+        - src
+    excludePaths:
+        - src/Kernel.php
+    ignoreErrors:
+        -
+            identifier: missingType.iterableValue
+        -
+            identifier: property.onlyWritten
